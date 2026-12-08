@@ -272,8 +272,7 @@ ui <- fluidPage(
              
              mainPanel(
                h3("Aggregated network plot"),
-               plotOutput("int_net", height = "500px"),
-               dataTableOutput("test")
+               plotOutput("int_net", height = "500px")
              )
            ))
 
@@ -873,7 +872,6 @@ server <- function(input, output) {
       group_map(~{get_similarity(.x, use = "pairwise.complete.obs", method = tolower(input$mtype2))})
    obs_cors2
   })
-  # output$test <- renderDataTable(obs_cor2[[1]])
   
   # time
   t_uniq2 <- reactive({
@@ -999,9 +997,7 @@ server <- function(input, output) {
    }
  })
 
- # output$test <- renderDataTable({
- #   datatable(int_cor())
- # })
+
  
  
 }
