@@ -30,11 +30,11 @@ get_similarity <- function(data, method = c("pearson", "spearman", "euclidean"),
     
   } else if (method == "euclidean") {
     
-    # Center and scale each variable (column)
-    data_scaled <- scale(data, center = TRUE, scale = TRUE)
+    # # Center and scale each variable (column)
+    # data_scaled <- scale(data, center = TRUE, scale = TRUE)
     
     # Pairwise Euclidean distance between observations (rows)
-    dist_mat <- as.matrix(dist(t(data_scaled), method = "euclidean"))
+    dist_mat <- as.matrix(dist(t(data), method = "euclidean"))
     
     # Min-max normalize the distances to [0, 1]
     # (excluding the diagonal, which is always 0, from affecting the min)

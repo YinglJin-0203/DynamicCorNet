@@ -208,7 +208,7 @@ ui <- fluidPage(
                                 "Correlation measures are very sensitive to sample size. 
                                 If the number of complete pairs is very small (i.e < 10), 
                                 the calculated measures are less realiable and will affect downstream analysis.
-                                User may consider removing these time points from the dataset.
+                               These correlations are thus removed from visualization.
                                 Details of these time points can be examined in the previous subtabs. 
                                 ")
                            )
@@ -608,7 +608,10 @@ server <- function(input, output) {
     req(df(), input$time_var, input$id_var, input$cor_type2, input$select_var2_3)
     # sub data
     df_multi <- df()[, c(input$time_var, input$id_var, input$select_var2_3)] %>%
-      rename(time=input$time_var, id = input$id_var)
+      rename(time=input$time_var, id = input$id_var) %>%
+      group_by(time) %>%
+      group_modify(~clean_sparse_columns(.x, min_obs = 10)) %>%
+      ungroup()
 
   })
   ## heatmap
@@ -667,7 +670,10 @@ server <- function(input, output) {
       rename(time = input$time_var) 
     # remove sparse columns
     df_net <- df_net %>% group_by(time) %>% group_modify(~clean_sparse_columns(.x, min_obs = 10))
-      # filter(!if_all(confirmed(), is.na)) # remove empty columns
+     # if use euclidean distance, variables need to be scaled
+    if(input$cor_type3 == "Euclidean"){
+      df_net <- df_net %>% ungroup() %>% mutate(across(-time, ~scale(.x, center=T, scale = T)))
+    }
     df_net
   })
   ## time axis
