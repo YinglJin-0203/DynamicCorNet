@@ -693,6 +693,13 @@ server <- function(input, output) {
     obs_cors <- df_net() %>%
       group_by(time) %>%
       group_map(~{get_similarity(.x, use = "pairwise.complete.obs", method = tolower(input$cor_type3))})
+    
+    # min-max scale of euclidean distance across all time points
+    if(input$cor_type3 == "Euclidean"){
+      rng <- range(unlist(obs_cors), na.rm = TRUE) # min and max across all times
+      obs_cors <- lapply(obs_cors, function(m) {(m - rng[1]) / (rng[2] - rng[1])})
+    }
+    
     obs_cors
   })
   # LOCF
@@ -866,8 +873,15 @@ server <- function(input, output) {
   # dataset for analysis
   df_net2 <- reactive({
     req(df(), input$id_var, input$time_var, confirmed2())
-    df()[, c(input$time_var, confirmed2())] %>%
-      rename(time = input$time_var) # remove empty columns
+    df_net2 <- df()[, c(input$time_var, confirmed2())] %>%
+      rename(time = input$time_var) 
+    
+    # if use euclidean distance, variables need to be scaled
+    if(input$cor_type3 == "Euclidean"){
+      df_net2 <- df_net2 %>% ungroup() %>% mutate(across(-time, ~scale(.x, center=T, scale = T)))
+    }
+    
+    df_net2
   })
   
   # observed similarity
@@ -876,6 +890,13 @@ server <- function(input, output) {
     obs_cors2 <- df_net2() %>%
       group_by(time) %>%
       group_map(~{get_similarity(.x, use = "pairwise.complete.obs", method = tolower(input$mtype2))})
+    
+    # min-max scale of euclidean distance across all time points
+    if(input$mtype2 == "Euclidean"){
+      rng <- range(unlist(obs_cors2), na.rm = TRUE) # min and max across all times
+      obs_cors2 <- lapply(obs_cors2, function(m) {(m - rng[1]) / (rng[2] - rng[1])})
+    }
+    
    obs_cors2
   })
   

@@ -5,9 +5,9 @@ account: jiny8
 server: rstudio.niehs.nih.gov
 hostUrl: https://rstudio.niehs.nih.gov/__api__
 appId: 462
-bundleId: 2224
+bundleId: 2383
 url: https://rstudio.niehs.nih.gov/mleda/
 version: 1
 asMultiple: FALSE
 asStatic: FALSE
-ignoredFiles: .Rapp.history|README.md|SampleData/Sim_Example.csv|SampleData/Simulation.R|Manuscripts|Vignettes
+ignoredFiles: .Rapp.history|emp_cor_mat.pdf|README.md|SampleData/Sim_Example.csv|SampleData/Simulation.R|Manuscripts|Vignettes

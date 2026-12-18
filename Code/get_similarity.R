@@ -38,20 +38,20 @@ get_similarity <- function(data, method = c("pearson", "spearman", "euclidean"),
     
     # Min-max normalize the distances to [0, 1]
     # (excluding the diagonal, which is always 0, from affecting the min)
-    off_diag <- dist_mat[upper.tri(dist_mat)]
-    min_d <- min(off_diag, na.rm = T)
-    max_d <- max(off_diag, na.rm = T)
+    # off_diag <- dist_mat[upper.tri(dist_mat)]
+    # min_d <- min(off_diag, na.rm = T)
+    # max_d <- max(off_diag, na.rm = T)
+    # 
+    # if (max_d == min_d) {
+    #   warning("All pairwise distances are identical; returning zero matrix.")
+    #   dist_norm <- matrix(0, nrow = nrow(dist_mat), ncol = ncol(dist_mat))
+    # } else {
+    #   dist_norm <- (max_d - dist_mat) / (max_d - min_d)
+    #   diag(dist_norm) <- 1
+    # }
     
-    if (max_d == min_d) {
-      warning("All pairwise distances are identical; returning zero matrix.")
-      dist_norm <- matrix(0, nrow = nrow(dist_mat), ncol = ncol(dist_mat))
-    } else {
-      dist_norm <- (max_d - dist_mat) / (max_d - min_d)
-      diag(dist_norm) <- 1
-    }
+    # dimnames(dist_norm) <- dimnames(dist_mat)
     
-    dimnames(dist_norm) <- dimnames(dist_mat)
-    
-    return(dist_norm)
+    return(dist_mat)
   }
 }
