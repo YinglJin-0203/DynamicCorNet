@@ -166,6 +166,22 @@ cor_df <- cor_df %>%
 cor_df %>% 
   filter(!is.na(correlation)) %>%
   filter(Npair >= 10) %>%
+  mutate(var1 = replace_values(as.character(var1),
+                           'Head.circumference' ~ 'HC',
+                           'Bud.bead.size' ~ 'Bead size',
+                           'Ovary.volume' ~ 'Ovary (V)',
+                           'Uterus.volume' ~ 'Uterus (V)',
+                           'Thyroid.volume' ~ 'Thyroid (V)',
+                           'Bud.volume' ~ 'Bud (V)')) %>% 
+  mutate(var2 = replace_values(as.character(var2),
+                              'Head.circumference' ~ 'HC', 
+                              'Bud.bead.size' ~ 'Bead size',
+                              'Ovary.volume' ~ 'Ovary (V)',
+                              'Uterus.volume' ~ 'Uterus (V)',
+                              'Thyroid.volume' ~ 'Thyroid (V)',
+                              'Bud.volume' ~ 'Bud (V)')) %>%
+  mutate(var1 = factor(var1, levels = unique(var1)), 
+         var2 = factor(var2, levels = unique(var2))) %>%
   ggplot(aes(x = Week, y = correlation)) +
   geom_point(aes(x=Week, y=correlation, alpha = Npct)) +
   geom_line(aes(x=Week, y=correlation)) +
@@ -173,31 +189,69 @@ cor_df %>%
   facet_grid(rows = vars(var1), cols = vars(var2)) +
   theme_minimal(base_size = 8) +
   theme(
-    strip.text = element_text(size = 6),
-    axis.text = element_text(size = 5),
+    strip.text = element_text(size = 10),
+    axis.text = element_text(size = 10),
+    axis.title = element_text(size = 12),
     panel.spacing = unit(0.1, "lines"),
     legend.position = "bottom",
+    legend.text = element_text(size = 10),
+    legend.title = element_text(size = 12),
     panel.border = element_rect(color = "black", fill = NA, linewidth = 0.5)
   ) +
   labs(x = "Week", y = " ", alpha = "Proportion of complete pairs")
 
-# heatmaps
+#### selected correlation tracks -----------------------------------------------
+unique(cor_df$group)
+select_group <- c("Estradiol vs Uterus.volume", "FSH vs Ovary.volume",
+                  "BMIZ vs Thyroid.volume", "Head.circumference vs Thyroid.volume")
+
+for(g in select_group){
+  plt <- cor_df %>% 
+    filter(group == g) %>%
+    filter(!is.na(correlation) & Npair >= 10) %>%
+    mutate(group = gsub("vs", "and", group)) %>%
+    ggplot(aes(x = Week, y = correlation)) +
+    geom_point(aes(x=Week, y=correlation, alpha = Npct)) +
+    geom_line(aes(x=Week, y=correlation),na.rm = T) +
+    # geom_hline(yintercept = c(-0.4, 0.4), col="red", linewidth = 0.2, linetype = "dashed") +
+    # facet_wrap(~group, scales="free_x") + 
+    theme(
+      # strip.text = element_text(size = 10),
+      axis.text = element_text(size = 17),
+      axis.title = element_text(size = 17),
+      # panel.spacing = unit(0.1, "lines"),
+      legend.position = "bottom",
+      legend.text = element_text(size = 17),
+      legend.title = element_text(size = 17)
+    ) +
+    ylim(-1, 1)+
+    scale_x_continuous(breaks = unique(df$Week))+
+    labs(x = "Week", y = " ", alpha = "Proportion of\ncomplete pairs")
+  ggsave(paste0("Manuscripts/Figures/emp_cor_trend_", g, ".pdf"), plt, height = 5, width = 6)
+  
+  
+}
+
+
+
+#### heatmaps ------------------------------------------------------------------
 library(reshape2)
 
-times <- sort(unique(df$time))
+# times <- sort(unique(df$time))
+times <- c(4, 8, 16, 24)
 
 
 cor_long_all <- map_dfr(times, function(t) {
   cor_mat <- df %>%
-    filter(time == t) %>%
+    filter(Week == t) %>%
     ungroup() %>%
-    select(-id, -time) %>%
+    select(-IFEDID, -Week) %>%
     cor(method = "spearman", use = "pairwise.complete.obs")
   
   
   reshape2::melt(cor_mat) %>%
     setNames(c("Var1", "Var2", "correlation")) %>%
-    mutate(time = t)
+    mutate(Week = t)
 })
 
 ggplot(cor_long_all, aes(x = Var1, y = Var2, fill = correlation)) +
@@ -211,16 +265,21 @@ ggplot(cor_long_all, aes(x = Var1, y = Var2, fill = correlation)) +
     limits   = c(-1, 1),
     name     = "Correlation"
   ) +
-  facet_wrap(~ time, ncol = 4) +
+  facet_wrap(~ Week, ncol = 2) +
   theme_minimal(base_size = 8) +
   theme(
-    axis.text.x = element_text(angle = 45, hjust = 1, size = 5),
-    axis.text.y = element_text(size = 5),
+    axis.text.x = element_text(angle = 45, hjust = 1, size = 10),
+    axis.text.y = element_text(size = 10),
     axis.title  = element_blank(),
-    strip.text  = element_text(size = 8)
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 10),
+    legend.position = "bottom",
+    strip.text  = element_text(size = 10)
   ) +
   coord_fixed() +
   labs(title = "")
+
+
 
 
 #### Measurement Grid ####
