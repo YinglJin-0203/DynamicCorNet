@@ -20,19 +20,23 @@ theme_set(theme_minimal())
 set.seed(825)
 # load data
 df <- read.csv("Manuscripts/Data/IFEDDemoData.csv")
-# df$ID <- as.factor(df$ID)
-# df <- df %>% rename(IFEDID=id, Week=time)
-# write.csv(df, file = "Manuscripts/Data/IFEDDemoData.csv", row.names=F)
 
-#### Some data formatting ####
-# change column names for precision
+# shuffle ID to further mask identification
+shuffle_id <- tibble(IFEDID = unique(df$IFEDID),
+                     ShuffleID = sample(unique(df$IFEDID)))
+
+df <- df |>
+  left_join(shuffle_id, by = "IFEDID") |>
+  select(-IFEDID) %>%
+  relocate(ShuffleID)
+ 
+
+# rename bud bead 
 colnames(df)
-df <- df %>% rename(id=ID, time=Week, AGD.FA=Anogenitals.FA, AGD.AC=Anogenitals.anterior,
-                    BMIZ=BMI.for.age, Estradiol=Estradiol_N, Bud.volume=Bud.bead.volume)
+df <- df %>% rename(Bud.bead.Diam = Bud.bead.size)
 write.csv(df, file = "Manuscripts/Data/IFEDDemoData.csv", row.names=F)
 
 #### Dynamic MDS ####
-
 
 df <- df %>% group_by(time) %>% group_modify(~clean_sparse_columns(.x, min_obs = 10))
 
